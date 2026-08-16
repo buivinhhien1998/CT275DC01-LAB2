@@ -11,17 +11,17 @@ $error_message = null;
 $reason = null;
 $quote_details = null;
 $delete_complete = false;
-if (!$has_access) {
+if ($has_access) {
     if($_SERVER['REQUEST_METHOD'] === 'POST') {
         $quote_id = isset($_POST['id']) && is_numeric($_POST['id']) ? (int)$_POST['id'] : null;
         if (!empty($quote_id)) {
-            $query = 'DELETE FROM quotes WHERE id = ? LIMIT 1';
+            $query = 'DELETE FROM quotes WHERE id = ? ';
             try{
                 $pdo = get_database_connection();
                 $statement = $pdo->prepare($query);
                 $statement->execute([$quote_id]);
                 if ($statement->rowCount() === 1) {
-                    $delete_completed = true;
+                    $delete_complete = true;
                 } else {
                     $error_message = 'Không thể xóa trích dẫn.';
                 }
@@ -49,9 +49,9 @@ if (!$has_access) {
         }
     } else {
         $error_message = 'Không tìm thấy trích dẫn để xóa.';
-    }
-           
-    $error_message = 'Bạn không có quyền truy cập trang này';
+    } 
+}else {
+        $error_message = 'Bạn không có quyền truy cập trang này';
 }
 
 ?>
@@ -69,7 +69,7 @@ if (!$has_access) {
 
 <?php if ($delete_complete): ?>
     <p>Trích dẫn đã bị xóa.</p>
-<?php elseif ($has_access && !$delete_complete($quote_details)): ?>
+<?php elseif ($has_access && !$delete_complete && !empty($quote_details)): ?>
     <form action="delete_quote.php" method="post">
         <p>Bạn có chắc chắn muốn xóa trích dẫn này không?</p>
         <div>
